@@ -2,7 +2,7 @@ module github.com/holoplot/kubelish
 
 go 1.27.0
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
 	github.com/godbus/dbus/v5 v5.2.4
