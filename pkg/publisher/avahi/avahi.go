@@ -42,6 +42,21 @@ func avahiProtocol(protocols publisher.Protocol) (int32, error) {
 	}
 }
 
+// txtRecords splits the annotation into one TXT string per non-empty line.
+// DNS-SD (RFC 6763, section 6) expects each key=value pair in a string of
+// its own.
+func txtRecords(txt string) [][]byte {
+	records := [][]byte{}
+
+	for line := range strings.SplitSeq(txt, "\n") {
+		if line != "" {
+			records = append(records, []byte(line))
+		}
+	}
+
+	return records
+}
+
 func (a *AvahiPublisher) Publish(serviceName, serviceType, txt string, protocols publisher.Protocol, port int) (publisher.PublishedService, error) {
 	protocol, err := avahiProtocol(protocols)
 	if err != nil {
@@ -53,16 +68,10 @@ func (a *AvahiPublisher) Publish(serviceName, serviceType, txt string, protocols
 		return nil, fmt.Errorf("EntryGroupNew() failed: %w", err)
 	}
 
-	txtBytes := [][]byte{}
-
-	if txt != "" {
-		txtBytes = [][]byte{[]byte(txt)}
-	}
-
 	localName := strings.Join([]string{serviceName, "on", a.hostnameFqdn}, " ")
 
 	if err := eg.AddService(avahi.InterfaceUnspec, protocol, 0, localName,
-		serviceType, "local", a.hostnameFqdn, uint16(port), txtBytes); err != nil {
+		serviceType, "local", a.hostnameFqdn, uint16(port), txtRecords(txt)); err != nil {
 		return nil, fmt.Errorf("AddService() failed: %w", err)
 	}
 
