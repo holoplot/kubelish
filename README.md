@@ -32,6 +32,18 @@ metadata:
 
 If the service is annotated that way it will be exposed as an mDNS service.
 
+A TXT record can hold several values. Put each one on a line of its own:
+
+```yaml
+metadata:
+  annotations:
+    kubelish/service-name: Example
+    kubelish/service-type: _example._tcp
+    kubelish/txt: |
+      path=/example
+      version=1
+```
+
 The hostname of the node will be appended to the service name (e.g. `Example on node.local`)
 to avoid mDNS collisions when the same service is announced by other nodes.
 

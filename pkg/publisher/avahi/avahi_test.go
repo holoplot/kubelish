@@ -3,6 +3,7 @@
 package avahipublisher
 
 import (
+	"reflect"
 	"testing"
 
 	"github.com/holoplot/go-avahi"
@@ -54,6 +55,41 @@ func TestAvahiProtocol(t *testing.T) {
 
 			if got != tc.want {
 				t.Errorf("avahiProtocol(%v) = %d, want %d", tc.protocols, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestTxtRecords(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		txt  string
+		want [][]byte
+	}{
+		{
+			name: "empty",
+			txt:  "",
+			want: [][]byte{},
+		},
+		{
+			name: "single value is kept as it is",
+			txt:  "path=/a b, c ",
+			want: [][]byte{[]byte("path=/a b, c ")},
+		},
+		{
+			name: "one value per line",
+			txt:  "id=0E:0B:29:3F:D5:97\nmd=example\n",
+			want: [][]byte{[]byte("id=0E:0B:29:3F:D5:97"), []byte("md=example")},
+		},
+		{
+			name: "blank lines are dropped",
+			txt:  "\na=1\n\nb=2\n\n",
+			want: [][]byte{[]byte("a=1"), []byte("b=2")},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := txtRecords(tc.txt); !reflect.DeepEqual(got, tc.want) {
+				t.Errorf("txtRecords(%q) = %q, want %q", tc.txt, got, tc.want)
 			}
 		})
 	}
